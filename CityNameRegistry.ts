@@ -90,9 +90,11 @@ export class CityNameRegistry
    *
    * A record matches on its name *and* its civilization, because names repeat
    * between civilizations; failing that, the same name in the unassociated
-   * pool. A record this registry has already taken is left alone, so
-   * restoring into a pool that has been drawn from, or restoring twice, never
-   * takes a second name out. This replaces what has been taken rather than
+   * pool; failing both, every copy of the name, as `claim` takes (the name
+   * has moved to another pool since the game was saved). A record this
+   * registry has already taken is left alone, as is a second record of the
+   * same name, so restoring into a pool that has been drawn from, or
+   * restoring twice, never takes a second name out. This replaces what has been taken rather than
    * adding to it, keeping each record as given (a record that matches nothing,
    * a name a plugin no longer registers, included) so saving again writes the
    * same list. Names taken before and missing from `taken` are not returned
@@ -106,7 +108,7 @@ export class CityNameRegistry
         cityName.name() === record.name() &&
         cityName.civilization() === record.civilization();
 
-    this._taken = taken.map((record: CityName): CityName => {
+    this._taken = taken.map((record: CityName, at: number): CityName => {
       const index = previous.findIndex(matches(record));
 
       if (index !== -1) {
@@ -124,7 +126,22 @@ export class CityNameRegistry
 
       if (registered) {
         this.unregister(registered);
+
+        return record;
       }
+
+      // A second record of a name, as an older save could have, takes nothing more.
+      if (taken.slice(0, at).some(matches(record))) {
+        return record;
+      }
+
+      // A name that has since moved to another civilization's pool (an add-on giving a spare name to a civilization
+      //  of its own, say): every copy, whatever its case, as `claim` takes, so no city founded later is given it too.
+      this.unregister(
+        ...this.filter((cityName: CityName): boolean =>
+          sameName(cityName.name(), record.name())
+        )
+      );
 
       return record;
     });

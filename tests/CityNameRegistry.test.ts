@@ -160,6 +160,41 @@ describe('CityNameRegistry', (): void => {
     expect(registry.taken()[0].civilization()).to.equal(Greek);
   });
 
+  it('should take every copy of a name that has moved to another pool since', (): void => {
+    const registry = pool(counting().rng);
+
+    // Saved when Utica was a spare and Sparta was the English's: both are elsewhere now.
+    registry.restore(
+      [new CityName('utica', null), new CityName('Sparta', English)],
+      1
+    );
+
+    expect(registry.getBy('civilization', null)).to.have.length(0);
+    expect(
+      registry
+        .getBy('civilization', Greek)
+        .map((cityName: CityName): string => cityName.name())
+    ).to.deep.equal(['Athens', 'Corinth']);
+    expect(
+      registry.taken().map((cityName: CityName): string => cityName.name())
+    ).to.deep.equal(['utica', 'Sparta']);
+  });
+
+  it("should take no other civilization's copy for a name recorded twice", (): void => {
+    const registry = pool(counting().rng);
+
+    registry.restore(
+      [new CityName('Athens', Greek), new CityName('Athens', Greek)],
+      1
+    );
+
+    expect(
+      registry
+        .getBy('civilization', English)
+        .map((cityName: CityName): string => cityName.name())
+    ).to.deep.equal(['London', 'Athens']);
+  });
+
   it('should not take the unassociated copy of a name restored twice', (): void => {
     const registry = pool(counting().rng);
 
