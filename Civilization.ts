@@ -19,6 +19,7 @@ export interface ICivilization extends IDataObject {
   leader(): Leader | null;
   setLeader(leader: Leader): void;
   getCityName(capital: boolean): string;
+  setAttribute(name: string, value: any): void;
 }
 
 export class Civilization extends DataObject implements ICivilization {
@@ -56,6 +57,17 @@ export class Civilization extends DataObject implements ICivilization {
 
   setLeader(leader: Leader): void {
     this._leader = leader;
+  }
+
+  /**
+   * This civilization's `name` in this game alone, in place of the one its class has: its colours in an away kit,
+   *  say, when another player's look too like them. Not saved, as the attributes aren't: set it again on a load.
+   */
+  setAttribute(name: string, value: any): void {
+    this._attributes.unregister(...this._attributes.getByName(name));
+    this._attributes.register(
+      new Attribute(this.sourceClass<typeof Civilization>(), name, value)
+    );
   }
 
   getCityName(capital: boolean = false): string {
