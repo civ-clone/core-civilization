@@ -60,8 +60,9 @@ export class Civilization extends DataObject implements ICivilization {
   }
 
   /**
-   * This civilization's `name` in this game alone, in place of the one its class has: its colours in an away kit,
-   *  say, when another player's look too like them. Not saved, as the attributes aren't: set it again on a load.
+   * Sets the attribute called `name` for this civilization alone, in place of its class's, going last in
+   *  `attributes()`: its colours in an away kit, say, when another player's look too like them. Not saved, as the
+   *  attributes aren't: set it again on a load.
    */
   setAttribute(name: string, value: any): void {
     this._attributes.unregister(...this._attributes.getByName(name));

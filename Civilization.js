@@ -27,8 +27,9 @@ class Civilization extends DataObject_1.DataObject {
         this._leader = leader;
     }
     /**
-     * This civilization's `name` in this game alone, in place of the one its class has: its colours in an away kit,
-     *  say, when another player's look too like them. Not saved, as the attributes aren't: set it again on a load.
+     * Sets the attribute called `name` for this civilization alone, in place of its class's, going last in
+     *  `attributes()`: its colours in an away kit, say, when another player's look too like them. Not saved, as the
+     *  attributes aren't: set it again on a load.
      */
     setAttribute(name, value) {
         this._attributes.unregister(...this._attributes.getByName(name));
