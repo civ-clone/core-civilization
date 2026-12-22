@@ -180,6 +180,21 @@ describe('CityNameRegistry', (): void => {
     ).to.deep.equal(['utica', 'Sparta']);
   });
 
+  it("should take no other civilization's copy for a name recorded twice", (): void => {
+    const registry = pool(counting().rng);
+
+    registry.restore(
+      [new CityName('Athens', Greek), new CityName('Athens', Greek)],
+      1
+    );
+
+    expect(
+      registry
+        .getBy('civilization', English)
+        .map((cityName: CityName): string => cityName.name())
+    ).to.deep.equal(['London', 'Athens']);
+  });
+
   it('should not take the unassociated copy of a name restored twice', (): void => {
     const registry = pool(counting().rng);
 
